@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { detectCrisisKeywords } from '@/ai/flows/detect-crisis-keywords';
+import { generateChatResponse } from '@/ai/flows/generate-chat-response';
 import { useToast } from '@/hooks/use-toast';
 import { CrisisAlertDialog } from '@/components/crisis-alert-dialog';
 import { cn } from '@/lib/utils';
@@ -19,14 +20,6 @@ type Message = {
   timestamp: string;
 };
 
-const empatheticResponses = [
-  "Thank you for sharing. It's important to talk about these feelings. I'm here to listen.",
-  "That sounds really challenging. I appreciate you opening up to me about it.",
-  "I'm hearing that you're going through a lot right now. Please know I'm here for you.",
-  "It takes courage to express what you're feeling. I'm here to support you in any way I can.",
-  "Remember to be kind to yourself. It's okay to not be okay."
-];
-
 export default function ChatPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
@@ -34,13 +27,18 @@ export default function ChatPage() {
   const [showCrisisAlert, setShowCrisisAlert] = useState(false);
   const { toast } = useToast();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  
+  const [initialMessageDisplayed, setInitialMessageDisplayed] = useState(false);
 
   useEffect(() => {
     // Set initial message on the client to avoid hydration mismatch
-    setMessages([
-        { id: '1', text: "Hello! I'm Empath AI. How are you feeling today?", sender: 'ai', timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) },
-    ]);
-  }, []);
+    if (!initialMessageDisplayed) {
+        setMessages([
+            { id: '1', text: "Hello! I'm Empath AI. How are you feeling today?", sender: 'ai', timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) },
+        ]);
+        setInitialMessageDisplayed(true);
+    }
+  }, [initialMessageDisplayed]);
 
   const scrollToBottom = () => {
     if (scrollAreaRef.current) {
@@ -79,12 +77,11 @@ export default function ChatPage() {
           setShowCrisisAlert(true);
         }
 
-        // Simulate AI response
-        await new Promise(resolve => setTimeout(resolve, 1500));
+        const response = await generateChatResponse({ message: currentInput });
         
         const aiResponse: Message = {
           id: (Date.now() + 1).toString(),
-          text: empatheticResponses[Math.floor(Math.random() * empatheticResponses.length)],
+          text: response.response,
           sender: 'ai',
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         };
