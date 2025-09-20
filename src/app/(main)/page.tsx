@@ -28,14 +28,19 @@ const empatheticResponses = [
 ];
 
 export default function ChatPage() {
-  const [messages, setMessages] = useState<Message[]>([
-    { id: '1', text: "Hello! I'm Empath AI. How are you feeling today?", sender: 'ai', timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) },
-  ]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isPending, startTransition] = useTransition();
   const [showCrisisAlert, setShowCrisisAlert] = useState(false);
   const { toast } = useToast();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // Set initial message on the client to avoid hydration mismatch
+    setMessages([
+        { id: '1', text: "Hello! I'm Empath AI. How are you feeling today?", sender: 'ai', timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) },
+    ]);
+  }, []);
 
   const scrollToBottom = () => {
     if (scrollAreaRef.current) {
