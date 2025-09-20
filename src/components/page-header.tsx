@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import React from 'react';
 import { MoodSelector } from '@/components/mood-selector';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 const pageTitles: { [key: string]: string } = {
   '/': 'AI Chat',
@@ -23,6 +24,7 @@ export default function PageHeader() {
       <h1 className="text-xl font-semibold md:text-2xl font-headline">{title}</h1>
       <div className="ml-auto flex items-center gap-4">
         <MoodSelector />
+        <ThemeToggle />
       </div>
     </header>
   );
